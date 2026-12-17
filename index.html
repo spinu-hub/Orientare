@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ce specializare ți se potrivește?</title>
+<meta name="claude:search" content="Chestionar de orientare în limba română pentru studenți: 8 întrebări cu răspunsuri A–E. La final arată procentul de potrivire pentru Marketing, Administrarea Afacerilor, Administrație Publică, Cibernetică Economică și Business Administration. Aspect curat, cu bare de progres.">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1c2333; --muted:#5b647a; --line:#d9deea;
+  --accent:#2f5fd0; --accent-soft:#e6edfc; --accent-text:#ffffff; --bar:#c9d3ee;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151d; --card:#1b202c; --text:#eef1f8; --muted:#a3adc4; --line:#2e3547;
+    --accent:#7ea2ff; --accent-soft:#242e4a; --accent-text:#0e1424; --bar:#39425c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151d; --card:#1b202c; --text:#eef1f8; --muted:#a3adc4; --line:#2e3547;
+  --accent:#7ea2ff; --accent-soft:#242e4a; --accent-text:#0e1424; --bar:#39425c;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;background:var(--bg);color:#1c2333;color:var(--text);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:11pt;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6em;margin:0 0 6px;line-height:1.25}
+h2{font-size:1.15em;margin:0 0 16px;line-height:1.35}
+.sub{color:#5b647a;color:var(--muted);margin:0 0 20px}
+.card{background:#fff;background:var(--card);color:#1c2333;color:var(--text);border:1px solid #d9deea;border:1px solid var(--line);border-radius:14px;padding:22px 20px}
+.progress{height:8px;background:var(--bar);border-radius:99px;overflow:hidden;margin:0 0 6px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.count{color:#5b647a;color:var(--muted);font-size:.9em;margin-bottom:16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;background:var(--card);border:1px solid #d9deea;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
+.opt:hover,.opt:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.letter{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav{display:flex;justify-content:space-between;margin-top:8px}
+.btn{font:inherit;border:1px solid #d9deea;border:1px solid var(--line);background:#fff;background:var(--card);color:#1c2333;color:var(--text);border-radius:10px;padding:9px 16px;cursor:pointer}
+.btn.primary{background:#2f5fd0;background:var(--accent);color:#fff;color:var(--accent-text);border-color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.res{margin:0 0 14px}
+.res .row{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.res .name{font-weight:600}
+.track{height:16px;background:var(--bar);border-radius:99px;overflow:hidden}
+.track>div{height:100%;background:var(--accent);opacity:.55;border-radius:99px;width:0;transition:width .6s}
+.res.top .track>div{opacity:1}
+.res.top .name{color:var(--accent)}
+.winner{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+.winner p{margin:0}
+.winner .big{font-size:1.3em;font-weight:700;margin-top:2px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ce specializare ți se potrivește?</h1>
+  <p class="sub">Răspunde la cele 8 întrebări alegând varianta care ți se potrivește cel mai bine. La final vei vedea procentul de potrivire pentru fiecare program.</p>
+
+  <section id="quiz" class="card">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="count" id="count"></div>
+    <h2 id="qtext"></h2>
+    <div id="opts"></div>
+    <div class="nav">
+      <button class="btn" id="back">Înapoi</button>
+      <button class="btn primary" id="next">Continuă</button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="winner" id="winner"></div>
+    <div id="bars"></div>
+    <button class="btn primary" id="restart">Reia testul</button>
+  </section>
+</main>
+
+<script>
+var PROGRAMS = {
+  A: "Marketing",
+  B: "Administrarea Afacerilor",
+  C: "Administrație Publică",
+  D: "Cibernetică Economică",
+  E: "Business Administration (predare în limba engleză)"
+};
+var Q = [
+ ["Ce activitate ți-ar plăcea cel mai mult?",
+  ["Să creez campanii și să găsesc idei prin care un brand să atragă oameni.",
+   "Să contribui la organizarea și dezvoltarea unei companii.",
+   "Să mă implic în proiecte care îmbunătățesc comunitatea.",
+   "Să analizez date și să găsesc soluții cu ajutorul tehnologiei.",
+   "Să lucrez într-un mediu internațional și să înțeleg cum funcționează afacerile în limba engleză."]],
+ ["Ce tip de provocare ți se pare mai interesantă?",
+  ["Cum convingi publicul să aleagă un produs sau un serviciu?",
+   "Cum organizezi eficient oamenii și resursele unei afaceri?",
+   "Cum poate fi rezolvată o problemă dintr-o instituție sau comunitate?",
+   "Cum transformi informațiile și cifrele în decizii utile?",
+   "Cum adaptezi o strategie de business pentru piețe internaționale?"]],
+ ["Într-un proiect de echipă, ce rol ai prefera?",
+  ["Să vin cu idei și să mă ocup de promovare.",
+   "Să coordonez sarcinile și să urmăresc obiectivele.",
+   "Să organizez activitățile și să țin cont de interesul grupului.",
+   "Să lucrez cu date, calcule și instrumente digitale.",
+   "Să pregătesc prezentarea și să comunic în limba engleză."]],
+ ["Ce materii sau activități te atrag cel mai mult?",
+  ["Comunicare, comportamentul consumatorului și creativitate.",
+   "Management, antreprenoriat și organizare.",
+   "Societate, instituții și politici publice.",
+   "Matematică, statistică, informatică și analiză.",
+   "Business, economie internațională și comunicare în engleză."]],
+ ["Ce rezultat ți-ar aduce cea mai mare satisfacție?",
+  ["O campanie care atrage atenția și are rezultate.",
+   "O afacere sau o echipă care funcționează mai bine.",
+   "Un proiect care aduce o schimbare pozitivă în comunitate.",
+   "O analiză corectă care ajută la luarea unei decizii.",
+   "Un proiect de afaceri realizat într-un context internațional."]],
+ ["În ce mediu te-ai vedea lucrând?",
+  ["Într-o agenție de marketing sau în departamentul de marketing al unei companii.",
+   "Într-o companie, într-un departament de management sau într-un start-up.",
+   "Într-o instituție publică sau într-o organizație care lucrează cu comunitatea.",
+   "Într-o companie orientată spre analiză, date și tehnologie.",
+   "Într-o companie internațională sau într-un mediu de afaceri multicultural."]],
+ ["Ce ți se potrivește mai bine?",
+  ["Să observ ce își doresc oamenii și să comunic mesaje potrivite.",
+   "Să planific, să organizez și să iau inițiativa.",
+   "Să înțeleg cum funcționează instituțiile și serviciile publice.",
+   "Să caut tipare, să interpretez cifre și să rezolv probleme logice.",
+   "Să învăț și să lucrez folosind engleza într-un context de business."]],
+ ["Dacă ai putea alege un proiect pentru facultate, care ar fi?",
+  ["Lansarea și promovarea unui produs nou.",
+   "Construirea unui plan pentru o afacere.",
+   "Propunerea unei soluții pentru o problemă a orașului.",
+   "Analizarea unui set de date pentru a identifica tendințe.",
+   "Realizarea unui plan de dezvoltare pentru o companie pe o piață internațională."]]
+];
+var L = ["A","B","C","D","E"];
+var i = 0, ans = [];
+var $ = function(id){return document.getElementById(id)};
+
+function pct(n){
+  var v = n * 100 / Q.length;
+  return (v % 1 === 0 ? String(v) : String(v).replace(".", ",")) + "%";
+}
+
+function show(){
+  $("bar").style.width = (i / Q.length * 100) + "%";
+  $("count").textContent = "Întrebarea " + (i + 1) + " din " + Q.length;
+  $("qtext").textContent = (i + 1) + ". " + Q[i][0];
+  var box = $("opts"); box.innerHTML = "";
+  Q[i][1].forEach(function(t, k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (ans[i] === k ? " sel" : "");
+    b.innerHTML = '<span class="letter">' + L[k] + '</span><span></span>';
+    b.lastChild.textContent = t;
+    b.onclick = function(){ ans[i] = k; show(); };
+    box.appendChild(b);
+  });
+  $("back").disabled = i === 0;
+  $("next").disabled = ans[i] === undefined;
+  $("next").textContent = i === Q.length - 1 ? "Vezi rezultatul" : "Continuă";
+}
+
+function finish(){
+  var counts = [0,0,0,0,0];
+  ans.forEach(function(a){ counts[a]++; });
+  var max = Math.max.apply(null, counts);
+  var tops = [];
+  counts.forEach(function(c, k){ if (c === max) tops.push(PROGRAMS[L[k]]); });
+  $("winner").innerHTML = '<p>' + (tops.length > 1 ? "Programe cu cea mai mare potrivire" : "Programul care ți se potrivește cel mai bine") + '</p><p class="big"></p>';
+  $("winner").lastChild.textContent = tops.join(" • ");
+  var order = [0,1,2,3,4].sort(function(a, b){ return counts[b] - counts[a] || a - b; });
+  var bars = $("bars"); bars.innerHTML = "";
+  order.forEach(function(k){
+    var d = document.createElement("div");
+    d.className = "res" + (counts[k] === max ? " top" : "");
+    d.innerHTML = '<div class="row"><span class="name"></span><span class="p"></span></div><div class="track"><div></div></div>';
+    d.querySelector(".name").textContent = PROGRAMS[L[k]];
+    d.querySelector(".p").textContent = pct(counts[k]);
+    bars.appendChild(d);
+    var f = d.querySelector(".track>div");
+    setTimeout(function(){ f.style.width = (counts[k] * 100 / Q.length) + "%"; }, 50);
+  });
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+$("next").onclick = function(){ if (i < Q.length - 1) { i++; show(); } else { finish(); } };
+$("back").onclick = function(){ if (i > 0) { i--; show(); } };
+$("restart").onclick = function(){
+  i = 0; ans = [];
+  $("result").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  show();
+  window.scrollTo(0, 0);
+};
+show();
+</script>
+</body>
+</html>
